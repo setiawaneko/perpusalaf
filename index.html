@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Manajemen Perpustakaan</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header Styles */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        /* Main Layout */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 968px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Form Styles */
+        .form-container {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            height: fit-content;
+        }
+
+        .form-title {
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--secondary);
+        }
+
+        .btn {
+            padding: 12px 25px;
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background-color: var(--success);
+        }
+
+        .btn-success:hover {
+            background-color: #219653;
+        }
+
+        .btn-warning {
+            background-color: var(--warning);
+        }
+
+        .btn-warning:hover {
+            background-color: #e67e22;
+        }
+
+        .btn-danger {
+            background-color: var(--accent);
+        }
+
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        /* Books Grid */
+        .books-container {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .books-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-box input {
+            width: 250px;
+        }
+
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .book-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 1px solid #e0e0e0;
+        }
+
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .book-cover {
+            height: 200px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3rem;
+        }
+
+        .book-info {
+            padding: 20px;
+        }
+
+        .book-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--primary);
+            line-height: 1.3;
+        }
+
+        .book-author {
+            color: #666;
+            margin-bottom: 5px;
+            font-style: italic;
+        }
+
+        .book-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+
+        .book-year, .book-pages {
+            color: #777;
+            font-size: 0.9rem;
+        }
+
+        .book-status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .status-available {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status-borrowed {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .book-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+
+        /* Statistics */
+        .stats-container {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            color: white;
+            padding: 25px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-card.total-books {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+        }
+
+        .stat-card.available-books {
+            background: linear-gradient(135deg, #27ae60, #219653);
+        }
+
+        .stat-card.borrowed-books {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+
+        .stat-card.categories {
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: #bdc3c7;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: #7f8c8d;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #7f8c8d;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 6px;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            z-index: 1100;
+            transform: translateX(150%);
+            transition: transform 0.3s;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background-color: var(--success);
+        }
+
+        .notification.error {
+            background-color: var(--accent);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .books-header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: stretch;
+            }
+
+            .search-box {
+                width: 100%;
+            }
+
+            .search-box input {
+                width: 100%;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .books-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-book"></i>
+                </div>
+                <h1>Sistem Manajemen Perpustakaan</h1>
+                <p class="subtitle">Kelola koleksi buku perpustakaan dengan mudah</p>
+            </div>
+        </header>
+
+        <div class="stats-container">
+            <div class="stats-grid">
+                <div class="stat-card total-books">
+                    <div class="stat-value" id="total-books">0</div>
+                    <div class="stat-label">Total Buku</div>
+                </div>
+                <div class="stat-card available-books">
+                    <div class="stat-value" id="available-books">0</div>
+                    <div class="stat-label">Tersedia</div>
+                </div>
+                <div class="stat-card borrowed-books">
+                    <div class="stat-value" id="borrowed-books">0</div>
+                    <div class="stat-label">Dipinjam</div>
+                </div>
+                <div class="stat-card categories">
+                    <div class="stat-value" id="total-categories">0</div>
+                    <div class="stat-label">Kategori</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- Form Input Buku -->
+            <div class="form-container">
+                <h2 class="form-title" id="form-title">Tambah Buku Baru</h2>
+                <form id="book-form">
+                    <div class="form-group">
+                        <label for="judul">Judul Buku *</label>
+                        <input type="text" id="judul" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="penulis">Penulis *</label>
+                        <input type="text" id="penulis" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="kategori">Kategori</label>
+                        <select id="kategori">
+                            <option value="">Pilih Kategori</option>
+                            <option value="Fiksi">Fiksi</option>
+                            <option value="Non-Fiksi">Non-Fiksi</option>
+                            <option value="Sains">Sains</option>
+                            <option value="Teknologi">Teknologi</option>
+                            <option value="Sejarah">Sejarah</option>
+                            <option value="Biografi">Biografi</option>
+                            <option value="Anak-anak">Anak-anak</option>
+                            <option value="Pendidikan">Pendidikan</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="tahun">Tahun Terbit</label>
+                        <input type="number" id="tahun" min="1000" max="2024">
+                    </div>
+                    <div class="form-group">
+                        <label for="halaman">Jumlah Halaman</label>
+                        <input type="number" id="halaman" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="isbn">ISBN</label>
+                        <input type="text" id="isbn">
+                    </div>
+                    <div class="form-group">
+                        <label for="deskripsi">Deskripsi</label>
+                        <textarea id="deskripsi" rows="3"></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-success" id="submit-btn">
+                            <i class="fas fa-plus"></i> Tambah Buku
+                        </button>
+                        <button type="button" class="btn" id="reset-btn">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Daftar Buku -->
+            <div class="books-container">
+                <div class="books-header">
+                    <h2 class="form-title">Daftar Buku</h2>
+                    <div class="search-box">
+                        <input type="text" id="search-input" placeholder="Cari buku...">
+                        <button class="btn" id="clear-search">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="books-grid" id="books-grid">
+                    <!-- Buku akan dimuat di sini -->
+                </div>
+
+                <div class="empty-state" id="empty-state">
+                    <i class="fas fa-book-open"></i>
+                    <h3>Belum ada buku</h3>
+                    <p>Tambahkan buku pertama Anda ke perpustakaan</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Konfirmasi Hapus -->
+    <div class="modal" id="delete-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Konfirmasi Hapus</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <p>Apakah Anda yakin ingin menghapus buku "<span id="delete-book-title"></span>"?</p>
+            <div class="form-actions" style="margin-top: 20px;">
+                <button class="btn btn-danger" id="confirm-delete">
+                    <i class="fas fa-trash"></i> Hapus
+                </button>
+                <button class="btn" id="cancel-delete">
+                    <i class="fas fa-times"></i> Batal
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Detail Buku -->
+    <div class="modal" id="detail-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Detail Buku</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div id="book-detail-content">
+                <!-- Detail buku akan dimuat di sini -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // Data buku
+        let books = JSON.parse(localStorage.getItem('libraryBooks')) || [];
+        let editIndex = -1;
+        let currentFilter = 'all';
+
+        // Elemen DOM
+        const bookForm = document.getElementById('book-form');
+        const booksGrid = document.getElementById('books-grid');
+        const emptyState = document.getElementById('empty-state');
+        const searchInput = document.getElementById('search-input');
+        const clearSearchBtn = document.getElementById('clear-search');
+        const deleteModal = document.getElementById('delete-modal');
+        const detailModal = document.getElementById('detail-modal');
+        const deleteBookTitle = document.getElementById('delete-book-title');
+        const confirmDeleteBtn = document.getElementById('confirm-delete');
+        const cancelDeleteBtn = document.getElementById('cancel-delete');
+        const notification = document.getElementById('notification');
+        const formTitle = document.getElementById('form-title');
+        const submitBtn = document.getElementById('submit-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const bookDetailContent = document.getElementById('book-detail-content');
+
+        // Statistik
+        const totalBooksEl = document.getElementById('total-books');
+        const availableBooksEl = document.getElementById('available-books');
+        const borrowedBooksEl = document.getElementById('borrowed-books');
+        const totalCategoriesEl = document.getElementById('total-categories');
+
+        // Event Listeners
+        document.addEventListener('DOMContentLoaded', () => {
+            renderBooks();
+            updateStatistics();
+            
+            bookForm.addEventListener('submit', handleFormSubmit);
+            resetBtn.addEventListener('click', resetForm);
+            searchInput.addEventListener('input', filterBooks);
+            clearSearchBtn.addEventListener('click', clearSearch);
+            
+            // Event untuk modal
+            document.querySelectorAll('.close-modal').forEach(btn => {
+                btn.addEventListener('click', closeModals);
+            });
+            
+            confirmDeleteBtn.addEventListener('click', confirmDelete);
+            cancelDeleteBtn.addEventListener('click', closeModals);
+            
+            // Tutup modal ketika klik di luar
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        closeModals();
+                    }
+                });
+            });
+        });
+
+        // Fungsi untuk menangani submit form
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            
+            const judul = document.getElementById('judul').value.trim();
+            const penulis = document.getElementById('penulis').value.trim();
+            const kategori = document.getElementById('kategori').value;
+            const tahun = document.getElementById('tahun').value;
+            const halaman = document.getElementById('halaman').value;
+            const isbn = document.getElementById('isbn').value.trim();
+            const deskripsi = document.getElementById('deskripsi').value.trim();
+            
+            // Validasi
+            if (!judul || !penulis) {
+                showNotification('Judul dan penulis wajib diisi!', 'error');
+                return;
+            }
+            
+            const book = {
+                id: generateBookId(),
+                judul,
+                penulis,
+                kategori: kategori || 'Umum',
+                tahun: tahun || 'Tidak diketahui',
+                halaman: halaman || 'Tidak diketahui',
+                isbn: isbn || 'Tidak ada',
+                deskripsi: deskripsi || 'Tidak ada deskripsi',
+                status: 'available',
+                tanggalDitambahkan: new Date().toISOString()
+            };
+            
+            if (editIndex === -1) {
+                // Tambah buku baru
+                books.push(book);
+                showNotification('Buku berhasil ditambahkan!', 'success');
+            } else {
+                // Edit buku yang ada
+                books[editIndex] = book;
+                showNotification('Buku berhasil diperbarui!', 'success');
+                editIndex = -1;
+                formTitle.textContent = 'Tambah Buku Baru';
+                submitBtn.innerHTML = '<i class="fas fa-plus"></i> Tambah Buku';
+            }
+            
+            saveToLocalStorage();
+            renderBooks();
+            updateStatistics();
+            resetForm();
+        }
+
+        // Fungsi untuk merender daftar buku
+        function renderBooks() {
+            let filteredBooks = [...books];
+            
+            // Filter berdasarkan pencarian
+            const searchTerm = searchInput.value.toLowerCase();
+            if (searchTerm) {
+                filteredBooks = filteredBooks.filter(book => 
+                    book.judul.toLowerCase().includes(searchTerm) ||
+                    book.penulis.toLowerCase().includes(searchTerm) ||
+                    book.kategori.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            // Filter berdasarkan status
+            if (currentFilter !== 'all') {
+                filteredBooks = filteredBooks.filter(book => book.status === currentFilter);
+            }
+            
+            // Update tampilan
+            if (filteredBooks.length === 0) {
+                booksGrid.innerHTML = '';
+                emptyState.style.display = 'block';
+            } else {
+                emptyState.style.display = 'none';
+                booksGrid.innerHTML = filteredBooks.map((book, index) => {
+                    const originalIndex = books.findIndex(b => b.id === book.id);
+                    return `
+                        <div class="book-card">
+                            <div class="book-cover">
+                                <i class="fas fa-book"></i>
+                            </div>
+                            <div class="book-info">
+                                <div class="book-title">${book.judul}</div>
+                                <div class="book-author">Oleh: ${book.penulis}</div>
+                                <div class="book-meta">
+                                    <div class="book-year">${book.tahun}</div>
+                                    <div class="book-pages">${book.halaman} hlm</div>
+                                </div>
+                                <div class="book-status status-${book.status}">
+                                    ${book.status === 'available' ? 'Tersedia' : 'Dipinjam'}
+                                </div>
+                                <div class="book-actions">
+                                    <button class="btn btn-small" onclick="showBookDetail(${originalIndex})">
+                                        <i class="fas fa-eye"></i> Detail
+                                    </button>
+                                    <button class="btn btn-small btn-warning" onclick="editBook(${originalIndex})">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </button>
+                                    <button class="btn btn-small btn-danger" onclick="openDeleteModal(${originalIndex})">
+                                        <i class="fas fa-trash"></i> Hapus
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // Fungsi untuk menampilkan detail buku
+        function showBookDetail(index) {
+            const book = books[index];
+            bookDetailContent.innerHTML = `
+                <h3>${book.judul}</h3>
+                <p><strong>Penulis:</strong> ${book.penulis}</p>
+                <p><strong>Kategori:</strong> ${book.kategori}</p>
+                <p><strong>Tahun Terbit:</strong> ${book.tahun}</p>
+                <p><strong>Jumlah Halaman:</strong> ${book.halaman}</p>
+                <p><strong>ISBN:</strong> ${book.isbn}</p>
+                <p><strong>Status:</strong> 
+                    <span class="book-status status-${book.status}">
+                        ${book.status === 'available' ? 'Tersedia' : 'Dipinjam'}
+                    </span>
+                </p>
+                <p><strong>Deskripsi:</strong></p>
+                <p>${book.deskripsi}</p>
+                <div class="form-actions" style="margin-top: 20px;">
+                    <button class="btn ${book.status === 'available' ? 'btn-warning' : 'btn-success'}" 
+                            onclick="toggleBookStatus(${index})">
+                        <i class="fas ${book.status === 'available' ? 'fa-bookmark' : 'fa-undo'}"></i>
+                        ${book.status === 'available' ? 'Pinjam' : 'Kembalikan'}
+                    </button>
+                </div>
+            `;
+            detailModal.style.display = 'flex';
+        }
+
+        // Fungsi untuk mengubah status buku
+        function toggleBookStatus(index) {
+            books[index].status = books[index].status === 'available' ? 'borrowed' : 'available';
+            saveToLocalStorage();
+            renderBooks();
+            updateStatistics();
+            closeModals();
+            showNotification(`Status buku berhasil diubah!`, 'success');
+        }
+
+        // Fungsi untuk mengedit buku
+        function editBook(index) {
+            const book = books[index];
+            document.getElementById('judul').value = book.judul;
+            document.getElementById('penulis').value = book.penulis;
+            document.getElementById('kategori').value = book.kategori;
+            document.getElementById('tahun').value = book.tahun;
+            document.getElementById('halaman').value = book.halaman;
+            document.getElementById('isbn').value = book.isbn;
+            document.getElementById('deskripsi').value = book.deskripsi;
+            
+            editIndex = index;
+            formTitle.textContent = 'Edit Buku';
+            submitBtn.innerHTML = '<i class="fas fa-save"></i> Update Buku';
+            
+            // Scroll ke form
+            document.querySelector('.form-container').scrollIntoView({ 
+                behavior: 'smooth' 
+            });
+        }
+
+        // Fungsi untuk membuka modal hapus
+        function openDeleteModal(index) {
+            const book = books[index];
+            deleteBookTitle.textContent = book.judul;
+            deleteModal.style.display = 'flex';
+            deleteModal.dataset.index = index;
+        }
+
+        // Fungsi untuk menutup semua modal
+        function closeModals() {
+            deleteModal.style.display = 'none';
+            detailModal.style.display = 'none';
+        }
+
+        // Fungsi untuk konfirmasi hapus
+        function confirmDelete() {
+            const index = parseInt(deleteModal.dataset.index);
+            books.splice(index, 1);
+            saveToLocalStorage();
+            renderBooks();
+            updateStatistics();
+            closeModals();
+            showNotification('Buku berhasil dihapus!', 'success');
+        }
+
+        // Fungsi untuk reset form
+        function resetForm() {
+            bookForm.reset();
+            editIndex = -1;
+            formTitle.textContent = 'Tambah Buku Baru';
+            submitBtn.innerHTML = '<i class="fas fa-plus"></i> Tambah Buku';
+        }
+
+        // Fungsi untuk filter buku
+        function filterBooks() {
+            renderBooks();
+        }
+
+        // Fungsi untuk menghapus pencarian
+        function clearSearch() {
+            searchInput.value = '';
+            renderBooks();
+        }
+
+        // Fungsi untuk update statistik
+        function updateStatistics() {
+            const totalBooks = books.length;
+            const availableBooks = books.filter(book => book.status === 'available').length;
+            const borrowedBooks = books.filter(book => book.status === 'borrowed').length;
+            const categories = [...new Set(books.map(book => book.kategori))].length;
+            
+            totalBooksEl.textContent = totalBooks;
+            availableBooksEl.textContent = availableBooks;
+            borrowedBooksEl.textContent = borrowedBooks;
+            totalCategoriesEl.textContent = categories;
+        }
+
+        // Fungsi untuk menyimpan ke localStorage
+        function saveToLocalStorage() {
+            localStorage.setItem('libraryBooks', JSON.stringify(books));
+        }
+
+        // Fungsi untuk menampilkan notifikasi
+        function showNotification(message, type) {
+            notification.textContent = message;
+            notification.className = `notification ${type} show`;
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Fungsi untuk generate ID buku
+        function generateBookId() {
+            return 'BOOK_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        }
+
+        // Data contoh (opsional)
+        function addSampleData() {
+            if (books.length === 0) {
+                const sampleBooks = [
+                    {
+                        id: generateBookId(),
+                        judul: "Laskar Pelangi",
+                        penulis: "Andrea Hirata",
+                        kategori: "Fiksi",
+                        tahun: "2005",
+                        halaman: "529",
+                        isbn: "979-3062-79-7",
+                        deskripsi: "Novel Indonesia yang menceritakan tentang perjuangan sekelompok anak miskin dalam mengejar pendidikan.",
+                        status: "available",
+                        tanggalDitambahkan: new Date().toISOString()
+                    },
+                    {
+                        id: generateBookId(),
+                        judul: "Bumi Manusia",
+                        penulis: "Pramoedya Ananta Toer",
+                        kategori: "Fiksi",
+                        tahun: "1980",
+                        halaman: "535",
+                        isbn: "979-97312-3-2",
+                        deskripsi: "Novel sejarah yang mengisahkan perjalanan Minke, seorang pribumi terpelajar pada masa kolonial Belanda.",
+                        status: "borrowed",
+                        tanggalDitambahkan: new Date().toISOString()
+                    }
+                ];
+                
+                books.push(...sampleBooks);
+                saveToLocalStorage();
+                renderBooks();
+                updateStatistics();
+            }
+        }
+
+        // Tambahkan data contoh saat pertama kali load
+        addSampleData();
+    </script>
+</body>
+</html>
